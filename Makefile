@@ -1,7 +1,7 @@
 .PHONY: lint test
 
 lint:
-	./scripts/lint.sh
+	bash ./scripts/lint.sh
 
 test:
 	$(MAKE) -C verification
