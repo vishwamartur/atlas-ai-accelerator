@@ -23,6 +23,7 @@ module atlas_m7a_bf16_mac (
  logic [23:0] mant_c;
  logic [15:0] mant_p;
  logic guard_bit, sticky_bit, round_bit;
+ logic [7:0] exp_result;
  integer i;
 
  always_comb begin
@@ -32,7 +33,7 @@ module atlas_m7a_bf16_mac (
   ea=0; eb=0; ec=0; ep=0; common_exp=0;
   shift_a=0; shift_p=0; msb=0; shift_r=0; exp_out=0;
   sign_a=a_bf16[15]; sign_b=b_bf16[15]; sign_c=acc_fp32[31];
-  sign_p=sign_a ^ sign_b; sign_out=0;
+  sign_p=sign_a ^ sign_b; sign_out=0; exp_result=0;
   exp_a=a_bf16[14:7]; exp_b=b_bf16[14:7]; exp_c=acc_fp32[30:23];
   mant_a={1'b1,a_bf16[6:0]}; mant_b={1'b1,b_bf16[6:0]};
   mant_c={1'b1,acc_fp32[22:0]}; mant_p=mant_a*mant_b;
@@ -50,19 +51,19 @@ module atlas_m7a_bf16_mac (
    // Express both signed significands at the smaller binary scale.
    common_exp=(exp_c==0 ? ep : (ep<ec-23 ? ep : ec-23));
    shift_p=ep-common_exp;
-   shift_a=(ec-23)-common_exp;
+   shift_a=(exp_c==0 ? 0 : (ec-23)-common_exp);
    if (shift_p>40 || shift_a>40) begin
     // The smaller term is below the 64-bit alignment window.
     if (shift_p>40) begin
      term_p=0;
-     term_a=$signed({1'b0,mant_c}) <<< ((shift_a>40)?40:shift_a);
+     term_a=(exp_c==0) ? 64'sd0 : ($signed({1'b0,mant_c}) <<< ((shift_a>38)?38:shift_a));
     end else begin
      term_a=0;
      term_p=$signed({1'b0,mant_p}) <<< ((shift_p>40)?40:shift_p);
     end
    end else begin
     term_p=$signed({1'b0,mant_p}) <<< shift_p;
-    term_a=$signed({1'b0,mant_c}) <<< shift_a;
+    term_a=(exp_c==0) ? 64'sd0 : ($signed({1'b0,mant_c}) <<< shift_a);
    end
    if (sign_p) term_p=-term_p;
    if (sign_c) term_a=-term_a;
@@ -88,7 +89,7 @@ module atlas_m7a_bf16_mac (
     if (rounded[24]) begin rounded=rounded>>1; exp_out=exp_out+1; end
     if (exp_out>127) result_comb={sign_out,8'hff,23'h0};
     else if (exp_out < -126) result_comb={sign_out,31'h0};
-    else result_comb={sign_out,(exp_out+127)[7:0],rounded[22:0]};
+    else begin exp_result=exp_out+127; result_comb={sign_out,exp_result,rounded[22:0]}; end
    end
   end
  end
