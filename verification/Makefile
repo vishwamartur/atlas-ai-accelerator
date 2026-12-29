@@ -2,6 +2,7 @@ TOPLEVEL_LANG := verilog
 SIM := verilator
 TOPLEVEL := atlas_pe
 MODULE := test_atlas_pe
+SIM_BUILD = sim_build/$(TOPLEVEL)
 VERILOG_SOURCES := $(abspath ../rtl/compute/atlas_pe.sv)
 export PYTHONPATH := $(abspath .):$(PYTHONPATH)
 COMPILE_ARGS += --timing -Wall -Wno-fatal
