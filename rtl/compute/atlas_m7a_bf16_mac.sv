@@ -56,14 +56,14 @@ module atlas_m7a_bf16_mac (
     // The smaller term is below the 64-bit alignment window.
     if (shift_p>40) begin
      term_p=0;
-     term_a=(exp_c==0) ? 64'sd0 : ($signed({1'b0,mant_c}) <<< ((shift_a>38)?38:shift_a));
+     term_a=(exp_c==0 || shift_a>40) ? 64'sd0 : ($signed({40'd0,mant_c}) <<< shift_a);
     end else begin
      term_a=0;
-     term_p=$signed({1'b0,mant_p}) <<< ((shift_p>40)?40:shift_p);
+     term_p=$signed({48'd0,mant_p}) <<< shift_p;
     end
    end else begin
-    term_p=$signed({1'b0,mant_p}) <<< shift_p;
-    term_a=(exp_c==0) ? 64'sd0 : ($signed({1'b0,mant_c}) <<< shift_a);
+    term_p=$signed({48'd0,mant_p}) <<< shift_p;
+    term_a=(exp_c==0) ? 64'sd0 : ($signed({40'd0,mant_c}) <<< shift_a);
    end
    if (sign_p) term_p=-term_p;
    if (sign_c) term_a=-term_a;
