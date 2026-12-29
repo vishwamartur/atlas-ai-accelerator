@@ -49,3 +49,11 @@ The Cocotb testbench checks directed corner cases and deterministic randomized v
 ## Licensing
 
 Hardware RTL is proposed under CERN-OHL-S-2.0. Software and verification are proposed under Apache-2.0. Documentation is proposed under CC-BY-4.0. See `LICENSE` for the project-level notice. Add the complete upstream licence texts before a public release that relies on those licences.
+
+
+## M1 compute tile
+
+M1 adds a 4x4 INT8 outer-product accumulation tile in
+`rtl/compute/atlas_m1_tile.sv`. Four accepted K beats produce a packed
+4x4 matrix of signed INT32 results. See
+`docs/specifications/atlas-m1.md` for the cycle contract and limitations.
