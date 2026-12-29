@@ -1,4 +1,4 @@
-\`default_nettype none
+`default_nettype none
 module atlas_m5_scratchpad #(
  parameter integer ADDR_WIDTH=8,
  parameter integer DEPTH=(1 << ADDR_WIDTH)
@@ -57,8 +57,8 @@ module atlas_m5_scratchpad #(
    end
   end
  end
-\`ifndef SYNTHESIS
+`ifndef SYNTHESIS
  initial if (DEPTH != (1 << ADDR_WIDTH)) $error("DEPTH must equal 2**ADDR_WIDTH");
-\`endif
+`endif
 endmodule
-\`default_nettype wire
+`default_nettype wire
