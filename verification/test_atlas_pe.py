@@ -5,9 +5,9 @@ from reference.atlas_reference import mac
 
 async def tick(dut):
     dut.clk.value = 0
-    await Timer(5, unit="ns")
+    await Timer(5, units="ns")
     dut.clk.value = 1
-    await Timer(5, unit="ns")
+    await Timer(5, units="ns")
 
 def as_signed(handle, bits):
     raw = int(handle.value)
