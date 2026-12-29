@@ -38,7 +38,7 @@ The Cocotb testbench checks directed corner cases and deterministic randomized v
 
 - M0: signed INT8 MAC PE (implemented and CI-verified)
 - M1: 4x4 parallel outer-product accumulation tile (implemented and CI-verified)
-- M2: 4x4 nearest-neighbour systolic array and wavefront validity (specification in progress)
+- M2: 4x4 nearest-neighbour systolic array and wavefront validity (RTL and Cocotb regression added; CI validation pending)
 - M3: input skewing, configurable K, and array parameterization
 - M4: scratchpad and memory arbitration
 - M5: command scheduler and DMA
@@ -58,3 +58,8 @@ M1 adds a 4x4 INT8 outer-product accumulation tile in
 `rtl/compute/atlas_m1_tile.sv`. Four accepted K beats produce a packed
 4x4 matrix of signed INT32 results. See
 `docs/specifications/atlas-m1.md` for the cycle contract and limitations.
+
+
+## M2 systolic array
+
+`rtl/compute/atlas_m2_systolic4x4.sv` adds registered eastward A forwarding and southward B forwarding across a 4x4 PE grid. The input streams use the canonical wavefront skew described in `docs/specifications/atlas-m2.md`; each output has an independent completion bit in `c_valid`. M2 verification is being brought into CI now. No FPGA synthesis or hardware measurements have been performed.
