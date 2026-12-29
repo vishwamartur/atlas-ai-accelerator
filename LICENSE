@@ -1,0 +1,7 @@
+ATLAS project licensing notice
+
+Hardware RTL: CERN Open Hardware Licence Version 2 - Strongly Reciprocal (CERN-OHL-S-2.0).
+Software and verification code: Apache License 2.0.
+Documentation: Creative Commons Attribution 4.0 International (CC BY 4.0).
+
+The full text of each licence should be included in the corresponding LICENSES/ directory before the first public release. Until then, files are not intended to be relicensed by implication.
