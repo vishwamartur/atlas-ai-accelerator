@@ -1,4 +1,4 @@
-default_nettype none
+`default_nettype none
 
 // M4: runtime-K 4x4 nearest-neighbour INT8 systolic array.
 // Inputs are wavefront-skewed: A[i][k] at k+i, B[k][j] at k+j.
@@ -58,4 +58,4 @@ module atlas_m4_systolic4x4 (
  end
 endmodule
 
-default_nettype wire
+`default_nettype wire
