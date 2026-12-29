@@ -4,4 +4,4 @@ lint:
 	bash ./scripts/lint.sh
 
 test:
-	$(MAKE) -C verification
+	$(MAKE) -C verification test
