@@ -9,3 +9,5 @@ verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m4_systolic4x
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m5_scratchpad rtl/memory/atlas_m5_scratchpad.sv
 
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m6_dma_copy rtl/memory/atlas_m6_dma_copy.sv
+
+verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m6_dma_subsystem rtl/memory/atlas_m5_scratchpad.sv rtl/memory/atlas_m6_dma_copy.sv rtl/memory/atlas_m6_dma_subsystem.sv
