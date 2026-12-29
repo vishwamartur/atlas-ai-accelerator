@@ -7,8 +7,8 @@ VERILOG_SOURCES := $(abspath ../rtl/compute/atlas_pe.sv)
 export PYTHONPATH := $(abspath .):$(PYTHONPATH)
 COMPILE_ARGS += --timing -Wall -Wno-fatal
 
-.PHONY: test test_pe test_m1 test_m2 test_m3 test_m4
-test: test_pe test_m1 test_m2 test_m3 test_m4
+.PHONY: test test_pe test_m1 test_m2 test_m3 test_m4 test_m5
+test: test_pe test_m1 test_m2 test_m3 test_m4 test_m5
 
 test_pe:
 	$(MAKE) sim TOPLEVEL=atlas_pe MODULE=test_atlas_pe VERILOG_SOURCES=$(abspath ../rtl/compute/atlas_pe.sv)
@@ -25,7 +25,8 @@ test_m3:
 test_m4:
 	$(MAKE) sim TOPLEVEL=atlas_m4_systolic4x4 MODULE=test_atlas_m4_systolic4x4 VERILOG_SOURCES=$(abspath ../rtl/compute/atlas_m4_systolic4x4.sv)
 
-include $(shell cocotb-config --makefiles)/Makefile.sim
 
 test_m5:
 	$(MAKE) sim TOPLEVEL=atlas_m5_scratchpad MODULE=test_atlas_m5_scratchpad VERILOG_SOURCES=$(abspath ../rtl/memory/atlas_m5_scratchpad.sv)
+
+include $(shell cocotb-config --makefiles)/Makefile.sim
