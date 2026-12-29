@@ -2,7 +2,7 @@
 
 ATLAS (Advanced Training Logic and Accelerator System) is an experimental, training-first AI accelerator architecture. The project starts with a small, verifiable integer MAC processing element and grows toward tiled matrix compute, mixed-precision arithmetic, FPGA prototyping, and eventual ASIC exploration.
 
-> Status: M0–M5 RTL and simulation regressions are implemented and CI-verified. M6 single-channel DMA RTL and regression added; CI pending. No FPGA hardware measurements or performance claims are established.
+> Status: M0–M6 DMA RTL, scratchpad integration, and Cocotb regressions are implemented. M6 standalone DMA regression is CI-verified; integrated subsystem CI is pending. No FPGA hardware measurements or performance claims are established.
 
 ## Quick start
 
@@ -32,7 +32,7 @@ The Cocotb tests check directed corner cases and deterministic randomized vector
 - M3: automatic row-major 4×4 matrix input scheduler around M2; CI-verified.
 - M4: runtime-K 4×4 systolic core; CI-verified.
 - M5: dual-client 32-bit scratchpad with byte writes, registered responses and round-robin arbitration; CI-verified.
-- M6: single-channel scratchpad block-copy DMA; CI pending.
+- M6: single-channel scratchpad block-copy DMA plus integrated M5 scratchpad subsystem (host client + DMA client); standalone DMA CI-verified, integration regression added and pending CI.
 - M7: BF16/FP16 multiply with FP32 accumulation.
 - M8: Intel FPGA synthesis and resource analysis.
 - M9: training-oriented software kernels and multi-tile scaling.
@@ -45,7 +45,7 @@ result = acc_in + signed(a) * signed(b)
 
 M1 computes a 4×4 output matrix over four accepted K beats using a parallel outer-product accumulation tile. M2 implements registered eastward A forwarding and southward B forwarding across a 4×4 PE grid. M3 accepts ordinary row-major 4×4 matrices and generates the canonical wavefront schedule. M4 generalizes the systolic stream core to a runtime K length from 1 to 65535; the caller supplies correctly skewed streams and exactly K matching products per PE.
 
-See docs/specifications/atlas-m1.md through atlas-m6.md for detailed contracts and limitations.
+See docs/specifications/atlas-m1.md through atlas-m6.md and atlas-m6-subsystem.md for detailed contracts and limitations.
 
 ## Validation boundaries
 
