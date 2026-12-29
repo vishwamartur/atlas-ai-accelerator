@@ -3,3 +3,4 @@ set -euo pipefail
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_pe rtl/compute/atlas_pe.sv
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m1_tile rtl/compute/atlas_m1_tile.sv
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m2_systolic4x4 rtl/compute/atlas_m2_systolic4x4.sv
+verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m3_matmul4x4 rtl/compute/atlas_m2_systolic4x4.sv rtl/compute/atlas_m3_matmul4x4.sv
