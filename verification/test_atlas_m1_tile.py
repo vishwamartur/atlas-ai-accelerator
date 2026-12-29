@@ -5,9 +5,9 @@ from reference.atlas_reference import matmul4x4_int8
 
 async def tick(dut):
     dut.clk.value = 0
-    await Timer(5, unit="ns")
+    await Timer(5, units="ns")
     dut.clk.value = 1
-    await Timer(5, unit="ns")
+    await Timer(5, units="ns")
 
 def pack_i8(values):
     packed = 0
