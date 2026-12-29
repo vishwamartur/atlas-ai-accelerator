@@ -26,3 +26,6 @@ test_m4:
 	$(MAKE) sim TOPLEVEL=atlas_m4_systolic4x4 MODULE=test_atlas_m4_systolic4x4 VERILOG_SOURCES=$(abspath ../rtl/compute/atlas_m4_systolic4x4.sv)
 
 include $(shell cocotb-config --makefiles)/Makefile.sim
+
+test_m5:
+	$(MAKE) sim TOPLEVEL=atlas_m5_scratchpad MODULE=test_atlas_m5_scratchpad VERILOG_SOURCES=$(abspath ../rtl/memory/atlas_m5_scratchpad.sv)
