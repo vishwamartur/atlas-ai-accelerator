@@ -1,0 +1,51 @@
+# ATLAS — Open-source AI Training Accelerator
+
+ATLAS (Advanced Training Logic and Accelerator System) is an experimental, training-first AI accelerator architecture. The project starts with a small, verifiable integer MAC processing element and will grow toward tiled matrix compute, mixed-precision arithmetic, FPGA prototyping, and eventual ASIC exploration.
+
+> Status: M0 scaffold. No FPGA hardware is required for the first milestone. Hardware support and performance claims are not yet established.
+
+## M0: Processing element
+
+`rtl/compute/atlas_pe.sv` implements a one-cycle registered signed INT8 multiply-accumulate operation:
+
+`result = acc_in + signed(a) * signed(b)`
+
+When `valid_in` is high at a rising edge, `result` captures the operation and `valid_out` is asserted for the following cycle. When `valid_in` is low, `valid_out` is cleared. `result` holds its previous value. Active-low synchronous reset clears both outputs.
+
+The PE is intentionally a simple fixed-latency block. A ready/valid backpressure protocol is deferred to the array integration milestone.
+
+## Quick start
+
+Requirements: Python 3.10+, Verilator 5.x, GNU Make, and a C++ compiler.
+
+```bash
+python -m pip install -r verification/requirements.txt
+make -C verification
+make lint
+```
+
+The Cocotb testbench checks directed corner cases and deterministic randomized vectors against a Python integer reference model.
+
+## Project layout
+
+- `rtl/compute/`: synthesizable compute RTL
+- `verification/`: Cocotb tests and Python reference
+- `docs/`: architecture and interface specifications
+- `scripts/`: lint and test entry points
+- `.github/workflows/`: CI
+
+## Roadmap
+
+- M0: signed INT8 MAC PE (current)
+- M1: 4x4 systolic array and wavefront control
+- M2: 8x8 array parameterization and accumulator strategy
+- M3: scratchpad and memory arbitration
+- M4: command scheduler and DMA
+- M5: BF16/FP16 multiply with FP32 accumulation
+- M6: Intel FPGA synthesis and board validation
+- M7: training-oriented software kernels and multi-tile scaling
+- M8: ASIC flow exploration
+
+## Licensing
+
+Hardware RTL is proposed under CERN-OHL-S-2.0. Software and verification are proposed under Apache-2.0. Documentation is proposed under CC-BY-4.0. See `LICENSE` for the project-level notice. Add the complete upstream licence texts before a public release that relies on those licences.
