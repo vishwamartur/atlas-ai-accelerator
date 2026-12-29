@@ -1,4 +1,4 @@
-\`default_nettype none
+`default_nettype none
 module atlas_m6_dma_copy #(
  parameter integer ADDR_WIDTH=8
 )(
@@ -62,4 +62,4 @@ module atlas_m6_dma_copy #(
   end
  end
 endmodule
-\`default_nettype wire
+`default_nettype wire
