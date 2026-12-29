@@ -1,0 +1,21 @@
+name: hardware-ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-and-cocotb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator make g++
+          python -m pip install --upgrade pip
+          python -m pip install -r verification/requirements.txt
+      - name: RTL lint
+        run: make lint
+      - name: Cocotb regression
+        run: make -C verification
