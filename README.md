@@ -2,7 +2,7 @@
 
 ATLAS (Advanced Training Logic and Accelerator System) is an experimental, training-first AI accelerator architecture. The project starts with a small, verifiable integer MAC processing element and will grow toward tiled matrix compute, mixed-precision arithmetic, FPGA prototyping, and eventual ASIC exploration.
 
-> Status: M0 scaffold. No FPGA hardware is required for the first milestone. Hardware support and performance claims are not yet established.
+> Status: M0–M2 RTL and simulation regressions are implemented. M3 is newly added and awaiting CI verification. No FPGA hardware measurements or performance claims are established.
 
 ## M0: Processing element
 
@@ -38,8 +38,8 @@ The Cocotb testbench checks directed corner cases and deterministic randomized v
 
 - M0: signed INT8 MAC PE (implemented and CI-verified)
 - M1: 4x4 parallel outer-product accumulation tile (implemented and CI-verified)
-- M2: 4x4 nearest-neighbour systolic array and wavefront validity (RTL and Cocotb regression added; CI validation pending)
-- M3: input skewing, configurable K, and array parameterization
+- M2: 4x4 nearest-neighbour systolic array and wavefront validity (implemented and CI-verified)
+- M3: automatic 4x4 input wavefront scheduler (RTL and Cocotb regression added; CI validation pending)
 - M4: scratchpad and memory arbitration
 - M5: command scheduler and DMA
 - M6: BF16/FP16 multiply with FP32 accumulation
@@ -62,4 +62,9 @@ M1 adds a 4x4 INT8 outer-product accumulation tile in
 
 ## M2 systolic array
 
-`rtl/compute/atlas_m2_systolic4x4.sv` adds registered eastward A forwarding and southward B forwarding across a 4x4 PE grid. The input streams use the canonical wavefront skew described in `docs/specifications/atlas-m2.md`; each output has an independent completion bit in `c_valid`. M2 verification is being brought into CI now. No FPGA synthesis or hardware measurements have been performed.
+`rtl/compute/atlas_m2_systolic4x4.sv` adds registered eastward A forwarding and southward B forwarding across a 4x4 PE grid. The input streams use the canonical wavefront skew described in `docs/specifications/atlas-m2.md`; each output has an independent completion bit in `c_valid`. M2 lint and simulation regression pass in GitHub Actions. No FPGA synthesis or hardware measurements have been performed.
+
+
+## M3 matrix interface
+
+`rtl/compute/atlas_m3_matmul4x4.sv` wraps M2 with a simple row-major 4x4 matrix interface. It captures A and B on `start`, generates the canonical wavefront schedule, exposes per-cell `c_valid`, and asserts `done` after the final PE completes. See `docs/specifications/atlas-m3.md`. This is a fixed-K=4, single-operation wrapper; it has no queue, DMA, or scratchpad.
