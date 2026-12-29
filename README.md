@@ -36,15 +36,16 @@ The Cocotb testbench checks directed corner cases and deterministic randomized v
 
 ## Roadmap
 
-- M0: signed INT8 MAC PE (current)
-- M1: 4x4 systolic array and wavefront control
-- M2: 8x8 array parameterization and accumulator strategy
-- M3: scratchpad and memory arbitration
-- M4: command scheduler and DMA
-- M5: BF16/FP16 multiply with FP32 accumulation
-- M6: Intel FPGA synthesis and board validation
-- M7: training-oriented software kernels and multi-tile scaling
-- M8: ASIC flow exploration
+- M0: signed INT8 MAC PE (implemented and CI-verified)
+- M1: 4x4 parallel outer-product accumulation tile (implemented and CI-verified)
+- M2: 4x4 nearest-neighbour systolic array and wavefront validity (specification in progress)
+- M3: input skewing, configurable K, and array parameterization
+- M4: scratchpad and memory arbitration
+- M5: command scheduler and DMA
+- M6: BF16/FP16 multiply with FP32 accumulation
+- M7: Intel FPGA synthesis and resource analysis
+- M8: training-oriented software kernels and multi-tile scaling
+- M9: ASIC flow exploration
 
 ## Licensing
 
