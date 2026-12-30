@@ -2,7 +2,7 @@
 
 ATLAS (Advanced Training Logic and Accelerator System) is an experimental, training-first AI accelerator architecture. It is being developed as an open-source hardware and verification project, starting with a small signed integer MAC and progressing toward tiled matrix compute, scratchpad memory, DMA, mixed-precision arithmetic, and eventually FPGA prototyping and ASIC-flow exploration.
 
-> **Current status:** Milestones M0–M8e have been implemented and their RTL lint/Cocotb workflows have passed. M8d now integrates the M8e result writer for scratchpad-backed 4×4 INT8 matrix execution. This is simulation evidence only; no FPGA synthesis, hardware measurements, or performance claims have been established.
+> **Current status:** Milestones M0–M8e have passed their RTL lint/Cocotb workflows, including the M8d integrated matrix compute and result-writeback path. M9 adds a standalone software-visible control/status register block; its CI verification is pending. This is simulation evidence only; no FPGA synthesis, hardware measurements, or performance claims have been established.
 
 ## Quick start
 
@@ -21,11 +21,12 @@ make -C verification
 make lint
 ```
 
-The aggregate verification target runs the milestone regressions through M8e. Individual milestone targets are also available:
+The aggregate verification target runs the milestone regressions through M9. Individual milestone targets are also available:
 
 ```bash
 make -C verification test_m8d
 make -C verification test_m8e
+make -C verification test_m9
 ```
 
 The Cocotb tests include directed cases and deterministic randomized vectors checked against Python reference calculations. GitHub Actions runs RTL lint and simulation regressions; see the repository's Actions page for the latest run status.
@@ -34,7 +35,7 @@ The Cocotb tests include directed cases and deterministic randomized vectors che
 
 - `rtl/compute/` — processing elements, systolic compute, and matrix execution
 - `rtl/memory/` — scratchpads and DMA
-- `rtl/control/` — execution sequencing
+- `rtl/control/` — execution sequencing and software-visible registers
 - `verification/` — Cocotb tests and Python reference models
 - `docs/specifications/` — milestone architecture and interface contracts
 - `scripts/` — lint and test entry points
@@ -56,8 +57,9 @@ The Cocotb tests include directed cases and deterministic randomized vectors che
 | M8a | DMA-to-compute execution controller | CI-verified |
 | M8b | Buffered 4×4 INT8 matrix engine with automatic wavefront feeder | CI-verified |
 | M8c | Three-client scratchpad for host, DMA, and compute access | CI-verified |
-| M8d | Scratchpad-backed 4×4 INT8 matrix execution with result writeback | CI pending |
-| M8e | 16-word INT32 matrix result writeback engine, integrated into M8d | CI-verified standalone; integration pending |
+| M8d | Scratchpad-backed 4×4 INT8 matrix execution with result writeback and host readback | CI-verified |
+| M8e | 16-word INT32 matrix result writeback engine, integrated into M8d | CI-verified |
+| M9 | Software-visible command/status register block | CI pending |
 
 ### M8d integrated data path
 
@@ -67,9 +69,14 @@ M8d connects the M8c three-client scratchpad, M6 DMA copy engine, and M8b buffer
 2. Each 4×4 INT8 matrix is stored as four consecutive 32-bit words, with four row-major INT8 elements packed into each word.
 3. The compute-side loader reads the eight operand words through scratchpad client 2 and unpacks the bytes into the M8b operand buffers.
 4. M8b generates the wavefront schedule and runs the M4 systolic core.
-5. The subsystem exposes the 16 INT32 results and completion mask on its output interface.
+5. After successful computation, the integrated M8e writer stores all 16 INT32 result words at the supplied result base address.
+6. `compute_done` pulses only after all write responses are received; the host can read back the result words through client 0.
 
-The current M8d implementation supports K = 1…4 and one matrix operation at a time. After matrix computation succeeds, the integrated M8e writer stores all 16 INT32 result words at the supplied result base address. `compute_done` pulses only after all write responses are received; the host can then read back the result words through client 0. DMA and compute commands are independent interfaces and must not be used in ways that overwrite operands during an active computation.
+The integrated path supports K = 1…4 and one matrix operation at a time. DMA and compute commands are independent interfaces and must not be used in ways that overwrite operands or result storage during an active operation.
+
+### M9 software control
+
+M9 provides a 32-bit single-outstanding register interface for programming A, B, and result base word addresses plus K, then launching M8d with a write-one-to-trigger START bit. STATUS reports BUSY, sticky DONE, and sticky ERROR. See `docs/specifications/atlas-m9.md` for the register map and bus timing. M9 is currently a standalone control block; a combined M9+M8d SoC wrapper and CPU/bus integration are not yet implemented.
 
 ## Compute architecture notes
 
@@ -88,8 +95,8 @@ The current verification baseline is Verilator lint plus Cocotb simulation. The 
 
 ## Next engineering steps
 
-- Add software-visible command/status registers and robust command sequencing.
-- Add a software-visible command/status register interface and robust command sequencing.
+- Verify M9 in CI and integrate its register interface with the M8d subsystem.
+- Add DMA descriptor/control registers and a unified software command sequence.
 - Expand matrix dimensions and K beyond the current 4×4, K≤4 integrated path.
 - Strengthen floating-point verification, including exponent boundaries and special-value behavior.
 - Add FPGA synthesis constraints and resource/timing reports once a supported target board/device is selected.
@@ -103,6 +110,7 @@ See `docs/specifications/` for the detailed interface contracts and limitations,
 - `atlas-m6-subsystem.md`
 - `atlas-m7a.md` and `atlas-m7b.md`
 - `atlas-m8a.md` through `atlas-m8e.md`
+- `atlas-m9.md`
 
 ## Licensing
 
