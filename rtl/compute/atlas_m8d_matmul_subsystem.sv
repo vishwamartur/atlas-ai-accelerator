@@ -87,6 +87,7 @@ module atlas_m8d_matmul_subsystem #(
    compute_done<=0;
    case(load_state)
     L_IDLE: if(compute_start) begin
+     compute_error_reg<=0;
      if(k_length==0 || k_length>4) begin compute_done<=1; compute_error_reg<=1; end
      else begin
       a_base_latched<=matrix_a_base; b_base_latched<=matrix_b_base;
