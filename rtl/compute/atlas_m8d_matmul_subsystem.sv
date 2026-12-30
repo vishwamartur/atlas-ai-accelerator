@@ -28,7 +28,7 @@ module atlas_m8d_matmul_subsystem #(
  logic [ADDR_WIDTH-1:0] dma_mem_addr;
  logic [31:0] dma_mem_wdata,dma_mem_rdata;
  logic [3:0] dma_mem_byte_en;
- logic [1:0] load_state;
+ logic [2:0] load_state;
  logic [ADDR_WIDTH-1:0] a_base_latched,b_base_latched;
  logic [15:0] k_latched;
  logic [2:0] word_index;
@@ -40,7 +40,8 @@ module atlas_m8d_matmul_subsystem #(
  logic mat_start,mat_busy,mat_done,mat_error;
  logic [15:0] mat_c_valid;
  logic [511:0] mat_c_matrix;
- localparam logic [1:0] L_IDLE=0,L_REQ=1,L_WAIT=2,L_UNPACK=3;
+ logic compute_error_reg;
+ localparam logic [2:0] L_IDLE=0,L_REQ=1,L_WAIT=2,L_UNPACK=3,L_START=4,L_MATWAIT=5;
  assign c2_req=(load_state==L_REQ);
  assign c2_addr=(word_index<4) ? (a_base_latched + word_index) :
                 (b_base_latched + (word_index-4));
@@ -48,10 +49,9 @@ module atlas_m8d_matmul_subsystem #(
  assign mat_load_bank=(word_index>=4);
  assign mat_load_addr={word_index[1:0],byte_index};
  assign mat_load_data=word_hold[byte_index*8 +: 8];
- assign mat_start=(load_state==L_IDLE) && compute_start && !compute_busy;
+ assign mat_start=(load_state==L_START);
  assign compute_busy=(load_state!=L_IDLE) || mat_busy;
- assign compute_done=mat_done;
- assign compute_error=mat_error;
+ assign compute_error=compute_error_reg;
  assign c_valid=mat_c_valid;
  assign c_matrix=mat_c_matrix;
  atlas_m8c_scratchpad3 #(.ADDR_WIDTH(ADDR_WIDTH),.DEPTH(DEPTH)) u_memory(
@@ -82,12 +82,12 @@ module atlas_m8d_matmul_subsystem #(
   if(!rst_n) begin
    load_state<=L_IDLE; a_base_latched<='0; b_base_latched<='0;
    k_latched<='0; word_index<='0; byte_index<='0; word_hold<='0;
-   compute_done<=0;
+   compute_done<=0; compute_error_reg<=0;
   end else begin
    compute_done<=0;
    case(load_state)
     L_IDLE: if(compute_start) begin
-     if(k_length==0 || k_length>4) begin compute_done<=1; end
+     if(k_length==0 || k_length>4) begin compute_done<=1; compute_error_reg<=1; end
      else begin
       a_base_latched<=matrix_a_base; b_base_latched<=matrix_b_base;
       k_latched<=k_length; word_index<=0; load_state<=L_REQ;
@@ -100,11 +100,13 @@ module atlas_m8d_matmul_subsystem #(
     L_UNPACK: begin
      if(byte_index==3) begin
       byte_index<=0;
-      if(word_index==7) load_state<=L_IDLE;
+      if(word_index==7) load_state<=L_START;
       else begin word_index<=word_index+1'b1; load_state<=L_REQ; end
      end else byte_index<=byte_index+1'b1;
-     if(word_index==7 && byte_index==3) load_state<=L_IDLE;
+     if(word_index==7 && byte_index==3) load_state<=L_START;
     end
+    L_START: load_state<=L_MATWAIT;
+    L_MATWAIT: if(mat_done) begin compute_done<=1; compute_error_reg<=mat_error; load_state<=L_IDLE; end
     default: load_state<=L_IDLE;
    endcase
   end
