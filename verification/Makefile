@@ -8,7 +8,7 @@ export PYTHONPATH := $(abspath .):$(PYTHONPATH)
 COMPILE_ARGS += --timing -Wall -Wno-fatal
 
 .PHONY: test test_pe test_m1 test_m2 test_m3 test_m4 test_m5 test_m6 test_m6_subsystem test_m7a test_m7b
-test: test_pe test_m1 test_m2 test_m3 test_m4 test_m5 test_m6 test_m6_subsystem test_m7a
+test: test_pe test_m1 test_m2 test_m3 test_m4 test_m5 test_m6 test_m6_subsystem test_m7a test_m7b
 
 test_pe:
 	$(MAKE) sim TOPLEVEL=atlas_pe MODULE=test_atlas_pe VERILOG_SOURCES=$(abspath ../rtl/compute/atlas_pe.sv)
