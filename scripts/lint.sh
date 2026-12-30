@@ -5,12 +5,9 @@ verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m1_tile rtl/c
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m2_systolic4x4 rtl/compute/atlas_m2_systolic4x4.sv
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m3_matmul4x4 rtl/compute/atlas_m2_systolic4x4.sv rtl/compute/atlas_m3_matmul4x4.sv
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m4_systolic4x4 rtl/compute/atlas_m4_systolic4x4.sv
-
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m5_scratchpad rtl/memory/atlas_m5_scratchpad.sv
-
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m6_dma_copy rtl/memory/atlas_m6_dma_copy.sv
-
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m6_dma_subsystem rtl/memory/atlas_m5_scratchpad.sv rtl/memory/atlas_m6_dma_copy.sv rtl/memory/atlas_m6_dma_subsystem.sv
-
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m7a_bf16_mac rtl/compute/atlas_m7a_bf16_mac.sv
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m7b_fp16_mac rtl/compute/atlas_m7b_fp16_mac.sv
+verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m8_execution_controller rtl/control/atlas_m8_execution_controller.sv
