@@ -2,7 +2,7 @@
 
 ATLAS (Advanced Training Logic and Accelerator System) is an experimental, training-first AI accelerator architecture. The project starts with a small, verifiable integer MAC processing element and grows toward tiled matrix compute, mixed-precision arithmetic, FPGA prototyping, and eventual ASIC exploration.
 
-> Status: M0–M6 DMA RTL and scratchpad integration are implemented and CI-verified. M7a BF16 and M7b FP16 MAC regressions are CI-verified. M8a execution-controller RTL and tests have been added; CI validation is pending. No FPGA hardware measurements or performance claims are established.
+> Status: M0–M7b compute, memory and mixed-precision regressions are CI-verified. M8a execution control and M8b buffered INT8 matrix execution have been added; their current CI runs are pending. No FPGA hardware measurements or performance claims are established.
 
 ## Quick start
 
@@ -18,7 +18,7 @@ The Cocotb tests check directed corner cases and deterministic randomized vector
 
 ## Project layout
 
-- rtl/compute/: synthesizable compute RTL
+- rtl/compute/: compute RTL and buffered matrix execution
 - rtl/memory/: scratchpad and DMA RTL
 - rtl/control/: execution control RTL
 - verification/: Cocotb tests and Python reference
@@ -37,10 +37,11 @@ The Cocotb tests check directed corner cases and deterministic randomized vector
 - M6: single-channel scratchpad block-copy DMA plus integrated M5 scratchpad subsystem (host client + DMA client); CI-verified.
 - M7a: BF16 × BF16 multiply with FP32 accumulation; constrained finite-normal/signed-zero subset; CI-verified.
 - M7b: FP16 × FP16 multiply with FP32 accumulation; constrained finite-input implementation; CI-verified.
-- M8a: DMA-to-compute execution controller; sequences one DMA copy then one external compute operation; CI validation pending.
-- M8: Intel FPGA synthesis and resource analysis.
-- M9: training-oriented software kernels and multi-tile scaling.
-- M10: ASIC flow exploration.
+- M8a: DMA-to-compute execution controller; sequences one DMA copy then one external compute operation; CI-verified when its workflow completes.
+- M8b: buffered 4×4 INT8 matrix path with automatic wavefront feeder and M4 integration; CI validation pending.
+- M9: scratchpad-connected matrix execution, software-visible command interface and larger K/tile scaling.
+- M10: Intel FPGA synthesis and resource analysis.
+- M11: ASIC flow exploration.
 
 ## Compute architecture
 
@@ -49,9 +50,9 @@ result = acc_in + signed(a) * signed(b)
 
 M1 computes a 4×4 output matrix over four accepted K beats using a parallel outer-product accumulation tile. M2 implements registered eastward A forwarding and southward B forwarding across a 4×4 PE grid. M3 accepts ordinary row-major 4×4 matrices and generates the canonical wavefront schedule. M4 generalizes the systolic stream core to a runtime K length from 1 to 65535; the caller supplies correctly skewed streams and exactly K matching products per PE.
 
-M8a is a control-plane sequencer, not yet a complete matrix execution datapath. It starts an M6-compatible DMA endpoint, waits for completion, then pulses the M4-compatible compute start interface. Operand fetching, wavefront skew generation, result collection, and software command registers remain future work.
+M8a sequences a DMA endpoint and a compute endpoint. M8b buffers two 4×4 signed INT8 matrices, generates the required wavefront skew, feeds M4, and collects all sixteen completion pulses. M8b currently uses local operand registers rather than M5 scratchpad; K is limited to 1–4. The next integration step is a scratchpad-backed operand loader and a software-visible command interface.
 
-See docs/specifications/atlas-m1.md through atlas-m6.md, atlas-m6-subsystem.md, and atlas-m8a.md for detailed contracts and limitations.
+See docs/specifications/atlas-m1.md through atlas-m6.md, atlas-m6-subsystem.md, atlas-m8a.md, and atlas-m8b.md for detailed contracts and limitations.
 
 ## Validation boundaries
 
