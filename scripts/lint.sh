@@ -11,3 +11,4 @@ verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m6_dma_subsys
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m7a_bf16_mac rtl/compute/atlas_m7a_bf16_mac.sv
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m7b_fp16_mac rtl/compute/atlas_m7b_fp16_mac.sv
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m8_execution_controller rtl/control/atlas_m8_execution_controller.sv
+verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m8b_matmul4x4 rtl/compute/atlas_m4_systolic4x4.sv rtl/compute/atlas_m8b_matmul4x4.sv
