@@ -75,9 +75,6 @@ module atlas_m9_control_regs #(
                 done_sticky <= 1'b1;
                 if (compute_error)
                     error_sticky <= 1'b1;
-            end else if (active_reg && compute_error) begin
-                active_reg <= 1'b0;
-                error_sticky <= 1'b1;
             end
 
             if (bus_req && bus_ready) begin
