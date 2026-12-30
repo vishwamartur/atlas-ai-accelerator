@@ -52,7 +52,7 @@ test_m8c:
 	$(MAKE) sim TOPLEVEL=atlas_m8c_scratchpad3 MODULE=test_atlas_m8c_scratchpad3 VERILOG_SOURCES=$(abspath ../rtl/memory/atlas_m8c_scratchpad3.sv)
 
 test_m8d:
-	$(MAKE) sim TOPLEVEL=atlas_m8d_matmul_subsystem MODULE=test_atlas_m8d_matmul_subsystem VERILOG_SOURCES="$(abspath ../rtl/memory/atlas_m8c_scratchpad3.sv) $(abspath ../rtl/memory/atlas_m6_dma_copy.sv) $(abspath ../rtl/compute/atlas_m4_systolic4x4.sv) $(abspath ../rtl/compute/atlas_m8b_matmul4x4.sv) $(abspath ../rtl/compute/atlas_m8d_matmul_subsystem.sv)"
+	$(MAKE) sim TOPLEVEL=atlas_m8d_matmul_subsystem MODULE=test_atlas_m8d_matmul_subsystem VERILOG_SOURCES="$(abspath ../rtl/memory/atlas_m8c_scratchpad3.sv) $(abspath ../rtl/memory/atlas_m6_dma_copy.sv) $(abspath ../rtl/memory/atlas_m8e_result_writeback.sv) $(abspath ../rtl/compute/atlas_m4_systolic4x4.sv) $(abspath ../rtl/compute/atlas_m8b_matmul4x4.sv) $(abspath ../rtl/compute/atlas_m8d_matmul_subsystem.sv)"
 
 test_m8e:
 	$(MAKE) sim TOPLEVEL=atlas_m8e_result_writeback MODULE=test_atlas_m8e_result_writeback VERILOG_SOURCES=$(abspath ../rtl/memory/atlas_m8e_result_writeback.sv)
