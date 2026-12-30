@@ -80,6 +80,8 @@ module atlas_m8b_matmul4x4 (
             end
         end else begin
             done <= 0;
+            if (state != IDLE)
+                complete_mask <= complete_mask | core_c_valid;
             if ((state == IDLE) && load_en && !start) begin
                 if (load_bank == 1'b0)
                     matrix_a[load_addr] <= load_data;
@@ -113,7 +115,6 @@ module atlas_m8b_matmul4x4 (
                     end
                 end
                 WAIT_RESULT: begin
-                    complete_mask <= complete_mask | core_c_valid;
                     if ((complete_mask | core_c_valid) == 16'hffff) begin
                         done <= 1;
                         state <= IDLE;
