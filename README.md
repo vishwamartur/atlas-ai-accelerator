@@ -21,10 +21,11 @@ make -C verification
 make lint
 ```
 
-The aggregate verification target runs the registered milestone regressions through M8c. Run the M8d integration regression explicitly with:
+The aggregate verification target runs the milestone regressions through M8e. Individual milestone targets are also available:
 
 ```bash
 make -C verification test_m8d
+make -C verification test_m8e
 ```
 
 The Cocotb tests include directed cases and deterministic randomized vectors checked against Python reference calculations. GitHub Actions runs RTL lint and simulation regressions; see the repository's Actions page for the latest run status.
@@ -56,6 +57,7 @@ The Cocotb tests include directed cases and deterministic randomized vectors che
 | M8b | Buffered 4×4 INT8 matrix engine with automatic wavefront feeder | CI-verified |
 | M8c | Three-client scratchpad for host, DMA, and compute access | CI-verified |
 | M8d | Scratchpad-backed 4×4 INT8 matrix execution subsystem | CI-verified |
+| M8e | Standalone 16-word INT32 matrix result writeback engine | Added; CI pending |
 
 ### M8d integrated data path
 
@@ -67,7 +69,7 @@ M8d connects the M8c three-client scratchpad, M6 DMA copy engine, and M8b buffer
 4. M8b generates the wavefront schedule and runs the M4 systolic core.
 5. The subsystem exposes the 16 INT32 results and completion mask on its output interface.
 
-The current M8d implementation supports K = 1…4 and one matrix operation at a time. Results are exposed on output ports; result writeback to scratchpad is not yet implemented. DMA and compute commands are independent interfaces and must not be used in ways that overwrite operands during an active computation.
+The current M8d implementation supports K = 1…4 and one matrix operation at a time. Results are exposed on output ports. M8e adds a standalone writeback engine that stores the 16 INT32 result words at a supplied scratchpad base address; it is not yet wired into the M8d subsystem. DMA and compute commands are independent interfaces and must not be used in ways that overwrite operands during an active computation.
 
 ## Compute architecture notes
 
@@ -86,7 +88,7 @@ The current verification baseline is Verilator lint plus Cocotb simulation. The 
 
 ## Next engineering steps
 
-- Add matrix-result writeback from M8d to scratchpad memory.
+- Integrate the M8e result-writeback engine into M8d and verify end-to-end host readback.
 - Add a software-visible command/status register interface and robust command sequencing.
 - Expand matrix dimensions and K beyond the current 4×4, K≤4 integrated path.
 - Strengthen floating-point verification, including exponent boundaries and special-value behavior.
@@ -100,7 +102,7 @@ See `docs/specifications/` for the detailed interface contracts and limitations,
 - `atlas-m1.md` through `atlas-m6.md`
 - `atlas-m6-subsystem.md`
 - `atlas-m7a.md` and `atlas-m7b.md`
-- `atlas-m8a.md` through `atlas-m8d.md`
+- `atlas-m8a.md` through `atlas-m8e.md`
 
 ## Licensing
 
