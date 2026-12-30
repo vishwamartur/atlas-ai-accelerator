@@ -61,3 +61,11 @@ GitHub Actions simulation and RTL lint are the current verification baseline. No
 ## Licensing
 
 Hardware RTL is proposed under CERN-OHL-S-2.0. Software and verification are proposed under Apache-2.0. Documentation is proposed under CC-BY-4.0. See LICENSE for the project-level notice. Add the complete upstream licence texts before a public release that relies on those licences.
+
+
+### M8d — Scratchpad-backed matrix execution
+- Integrates M8c three-client scratchpad, M6 DMA copy engine, M8b buffered 4x4 INT8 matrix engine, and a compute-side loader.
+- Host stores A and B as four consecutive 32-bit words each, four row-major INT8 elements per word.
+- Compute loader reads eight words through scratchpad client 2, unpacks bytes into M8b buffers, and launches matrix multiplication for K=1..4.
+- Results and the completion mask are exposed on output ports; this revision does not write results back to memory.
+- Integrated Cocotb regression checks scratchpad-to-matrix execution for K=1..4. CI validation is in progress.
