@@ -1,12 +1,19 @@
 # ATLAS — Open-source AI Training Accelerator
 
-ATLAS (Advanced Training Logic and Accelerator System) is an experimental, training-first AI accelerator architecture. The project starts with a small, verifiable integer MAC processing element and grows toward tiled matrix compute, mixed-precision arithmetic, FPGA prototyping, and eventual ASIC exploration.
+ATLAS (Advanced Training Logic and Accelerator System) is an experimental, training-first AI accelerator architecture. It is being developed as an open-source hardware and verification project, starting with a small signed integer MAC and progressing toward tiled matrix compute, scratchpad memory, DMA, mixed-precision arithmetic, and eventually FPGA prototyping and ASIC-flow exploration.
 
-> Status: M0–M7b compute, memory and mixed-precision regressions are CI-verified. M8a execution control and M8b buffered INT8 matrix execution have been added; their current CI runs are pending. No FPGA hardware measurements or performance claims are established.
+> **Current status:** Milestones M0–M8d have been implemented and their RTL lint/Cocotb workflows have passed. M8d is the current integrated compute milestone: a scratchpad-backed 4×4 INT8 matrix execution path. This is simulation evidence only; no FPGA synthesis, hardware measurements, or performance claims have been established.
 
 ## Quick start
 
-Requirements: Python 3.10+, Verilator 5.x, GNU Make, and a C++ compiler.
+### Requirements
+
+- Python 3.10+
+- Verilator 5.x
+- GNU Make
+- A C++ compiler
+
+### Install and run
 
 ```bash
 python -m pip install -r verification/requirements.txt
@@ -14,58 +21,87 @@ make -C verification
 make lint
 ```
 
-The Cocotb tests check directed corner cases and deterministic randomized vectors against Python reference calculations.
+The aggregate verification target runs the registered milestone regressions through M8c. Run the M8d integration regression explicitly with:
+
+```bash
+make -C verification test_m8d
+```
+
+The Cocotb tests include directed cases and deterministic randomized vectors checked against Python reference calculations. GitHub Actions runs RTL lint and simulation regressions; see the repository's Actions page for the latest run status.
 
 ## Project layout
 
-- rtl/compute/: compute RTL and buffered matrix execution
-- rtl/memory/: scratchpad and DMA RTL
-- rtl/control/: execution control RTL
-- verification/: Cocotb tests and Python reference
-- docs/: architecture and interface specifications
-- scripts/: lint and test entry points
-- .github/workflows/: CI
+- `rtl/compute/` — processing elements, systolic compute, and matrix execution
+- `rtl/memory/` — scratchpads and DMA
+- `rtl/control/` — execution sequencing
+- `verification/` — Cocotb tests and Python reference models
+- `docs/specifications/` — milestone architecture and interface contracts
+- `scripts/` — lint and test entry points
+- `.github/workflows/` — continuous integration
 
 ## Milestones
 
-- M0: signed INT8 MAC processing element; CI-verified.
-- M1: 4×4 parallel outer-product accumulation tile; CI-verified.
-- M2: 4×4 nearest-neighbour systolic array with external wavefront skew; CI-verified.
-- M3: automatic row-major 4×4 matrix input scheduler around M2; CI-verified.
-- M4: runtime-K 4×4 systolic core; CI-verified.
-- M5: dual-client 32-bit scratchpad with byte writes, registered responses and round-robin arbitration; CI-verified.
-- M6: single-channel scratchpad block-copy DMA plus integrated M5 scratchpad subsystem (host client + DMA client); CI-verified.
-- M7a: BF16 × BF16 multiply with FP32 accumulation; constrained finite-normal/signed-zero subset; CI-verified.
-- M7b: FP16 × FP16 multiply with FP32 accumulation; constrained finite-input implementation; CI-verified.
-- M8a: DMA-to-compute execution controller; sequences one DMA copy then one external compute operation; CI-verified when its workflow completes.
-- M8b: buffered 4×4 INT8 matrix path with automatic wavefront feeder and M4 integration; CI validation pending.
-- M9: scratchpad-connected matrix execution, software-visible command interface and larger K/tile scaling.
-- M10: Intel FPGA synthesis and resource analysis.
-- M11: ASIC flow exploration.
+| Milestone | Implementation | Status |
+|---|---|---|
+| M0 | Signed INT8 multiply-accumulate processing element | CI-verified |
+| M1 | 4×4 parallel outer-product accumulation tile | CI-verified |
+| M2 | 4×4 nearest-neighbour systolic array with external wavefront skew | CI-verified |
+| M3 | Automatic row-major 4×4 matrix input scheduler around M2 | CI-verified |
+| M4 | Runtime-K 4×4 systolic core (K = 1…65,535) | CI-verified |
+| M5 | Dual-client 32-bit scratchpad with byte writes and round-robin arbitration | CI-verified |
+| M6 | Single-channel block-copy DMA and integrated host/DMA scratchpad subsystem | CI-verified |
+| M7a | BF16 × BF16 multiply with FP32 accumulation; constrained numerical subset | CI-verified |
+| M7b | FP16 × FP16 multiply with FP32 accumulation; constrained numerical subset | CI-verified |
+| M8a | DMA-to-compute execution controller | CI-verified |
+| M8b | Buffered 4×4 INT8 matrix engine with automatic wavefront feeder | CI-verified |
+| M8c | Three-client scratchpad for host, DMA, and compute access | CI-verified |
+| M8d | Scratchpad-backed 4×4 INT8 matrix execution subsystem | CI-verified |
 
-## Compute architecture
+### M8d integrated data path
 
-M0 implements a one-cycle registered signed INT8 multiply-accumulate operation:
-result = acc_in + signed(a) * signed(b)
+M8d connects the M8c three-client scratchpad, M6 DMA copy engine, and M8b buffered matrix engine:
 
-M1 computes a 4×4 output matrix over four accepted K beats using a parallel outer-product accumulation tile. M2 implements registered eastward A forwarding and southward B forwarding across a 4×4 PE grid. M3 accepts ordinary row-major 4×4 matrices and generates the canonical wavefront schedule. M4 generalizes the systolic stream core to a runtime K length from 1 to 65535; the caller supplies correctly skewed streams and exactly K matching products per PE.
+1. The host writes matrix A and matrix B into scratchpad memory.
+2. Each 4×4 INT8 matrix is stored as four consecutive 32-bit words, with four row-major INT8 elements packed into each word.
+3. The compute-side loader reads the eight operand words through scratchpad client 2 and unpacks the bytes into the M8b operand buffers.
+4. M8b generates the wavefront schedule and runs the M4 systolic core.
+5. The subsystem exposes the 16 INT32 results and completion mask on its output interface.
 
-M8a sequences a DMA endpoint and a compute endpoint. M8b buffers two 4×4 signed INT8 matrices, generates the required wavefront skew, feeds M4, and collects all sixteen completion pulses. M8b currently uses local operand registers rather than M5 scratchpad; K is limited to 1–4. The next integration step is a scratchpad-backed operand loader and a software-visible command interface.
+The current M8d implementation supports K = 1…4 and one matrix operation at a time. Results are exposed on output ports; result writeback to scratchpad is not yet implemented. DMA and compute commands are independent interfaces and must not be used in ways that overwrite operands during an active computation.
 
-See docs/specifications/atlas-m1.md through atlas-m6.md, atlas-m6-subsystem.md, atlas-m8a.md, and atlas-m8b.md for detailed contracts and limitations.
+## Compute architecture notes
 
-## Validation boundaries
+- M0 performs a registered signed INT8 operation: `result = acc_in + signed(a) * signed(b)`.
+- M1 is a parallel outer-product tile; it is not a nearest-neighbour systolic array.
+- M2 forwards A eastward and B southward through registered PE links. Its caller supplies the wavefront skew.
+- M3 accepts row-major matrices and generates the canonical wavefront schedule.
+- M4 is a streaming systolic core. Runtime K does not remove the caller's responsibility to provide correctly skewed streams and exactly K matching products per PE.
+- M8b stores its operands in local registers; M8d is the milestone that loads operands from the shared scratchpad.
 
-GitHub Actions simulation and RTL lint are the current verification baseline. No FPGA board is currently part of the test setup; no synthesis resource, clock-frequency, throughput, power, or silicon performance claims are made.
+## Numerical and validation boundaries
+
+The M7a BF16 and M7b FP16 arithmetic blocks intentionally implement constrained finite-input subsets, not complete IEEE-754 behavior. Their specifications document unsupported subnormal, infinity, and NaN cases and other numerical limitations. Do not treat these experimental blocks as production floating-point units.
+
+The current verification baseline is Verilator lint plus Cocotb simulation. The project has no FPGA board in its current test setup. No synthesis resource counts, clock frequency, throughput, power, silicon area, or measured hardware performance are claimed.
+
+## Next engineering steps
+
+- Add matrix-result writeback from M8d to scratchpad memory.
+- Add a software-visible command/status register interface and robust command sequencing.
+- Expand matrix dimensions and K beyond the current 4×4, K≤4 integrated path.
+- Strengthen floating-point verification, including exponent boundaries and special-value behavior.
+- Add FPGA synthesis constraints and resource/timing reports once a supported target board/device is selected.
+- Explore an ASIC implementation flow after the architecture and verification contracts mature.
+
+## Specifications
+
+See `docs/specifications/` for the detailed interface contracts and limitations, including:
+
+- `atlas-m1.md` through `atlas-m6.md`
+- `atlas-m6-subsystem.md`
+- `atlas-m7a.md` and `atlas-m7b.md`
+- `atlas-m8a.md` through `atlas-m8d.md`
 
 ## Licensing
 
-Hardware RTL is proposed under CERN-OHL-S-2.0. Software and verification are proposed under Apache-2.0. Documentation is proposed under CC-BY-4.0. See LICENSE for the project-level notice. Add the complete upstream licence texts before a public release that relies on those licences.
-
-
-### M8d — Scratchpad-backed matrix execution
-- Integrates M8c three-client scratchpad, M6 DMA copy engine, M8b buffered 4x4 INT8 matrix engine, and a compute-side loader.
-- Host stores A and B as four consecutive 32-bit words each, four row-major INT8 elements per word.
-- Compute loader reads eight words through scratchpad client 2, unpacks bytes into M8b buffers, and launches matrix multiplication for K=1..4.
-- Results and the completion mask are exposed on output ports; this revision does not write results back to memory.
-- Integrated Cocotb regression checks scratchpad-to-matrix execution for K=1..4. CI validation is in progress.
+Hardware RTL is proposed under CERN-OHL-S-2.0. Software and verification are proposed under Apache-2.0. Documentation is proposed under CC-BY-4.0. See `LICENSE` for the project-level notice. Add the complete upstream licence texts before a public release that relies on those licences.
