@@ -1,4 +1,4 @@
-default_nettype none
+`default_nettype none
 // M7b: finite FP16 x FP16 + FP32 -> FP32 MAC.
 // Supports finite normal FP16 operands and finite normal/zero FP32 accumulator.
 // FP16 subnormals, infinities and NaNs, and FP32 subnormals/NaN/Inf are flagged invalid.
@@ -98,4 +98,4 @@ module atlas_m7b_fp16_mac (
   end
  end
 endmodule
-default_nettype wire
+`default_nettype wire
