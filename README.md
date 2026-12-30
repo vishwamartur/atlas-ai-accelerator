@@ -2,7 +2,7 @@
 
 ATLAS (Advanced Training Logic and Accelerator System) is an experimental, training-first AI accelerator architecture. It is being developed as an open-source hardware and verification project, starting with a small signed integer MAC and progressing toward tiled matrix compute, scratchpad memory, DMA, mixed-precision arithmetic, and eventually FPGA prototyping and ASIC-flow exploration.
 
-> **Current status:** Milestones M0–M8d have been implemented and their RTL lint/Cocotb workflows have passed. M8d is the current integrated compute milestone: a scratchpad-backed 4×4 INT8 matrix execution path. This is simulation evidence only; no FPGA synthesis, hardware measurements, or performance claims have been established.
+> **Current status:** Milestones M0–M8e have been implemented and their RTL lint/Cocotb workflows have passed. M8d now integrates the M8e result writer for scratchpad-backed 4×4 INT8 matrix execution. This is simulation evidence only; no FPGA synthesis, hardware measurements, or performance claims have been established.
 
 ## Quick start
 
@@ -56,8 +56,8 @@ The Cocotb tests include directed cases and deterministic randomized vectors che
 | M8a | DMA-to-compute execution controller | CI-verified |
 | M8b | Buffered 4×4 INT8 matrix engine with automatic wavefront feeder | CI-verified |
 | M8c | Three-client scratchpad for host, DMA, and compute access | CI-verified |
-| M8d | Scratchpad-backed 4×4 INT8 matrix execution subsystem | CI-verified |
-| M8e | Standalone 16-word INT32 matrix result writeback engine | Added; CI pending |
+| M8d | Scratchpad-backed 4×4 INT8 matrix execution with result writeback | CI pending |
+| M8e | 16-word INT32 matrix result writeback engine, integrated into M8d | CI-verified standalone; integration pending |
 
 ### M8d integrated data path
 
@@ -69,7 +69,7 @@ M8d connects the M8c three-client scratchpad, M6 DMA copy engine, and M8b buffer
 4. M8b generates the wavefront schedule and runs the M4 systolic core.
 5. The subsystem exposes the 16 INT32 results and completion mask on its output interface.
 
-The current M8d implementation supports K = 1…4 and one matrix operation at a time. Results are exposed on output ports. M8e adds a standalone writeback engine that stores the 16 INT32 result words at a supplied scratchpad base address; it is not yet wired into the M8d subsystem. DMA and compute commands are independent interfaces and must not be used in ways that overwrite operands during an active computation.
+The current M8d implementation supports K = 1…4 and one matrix operation at a time. After matrix computation succeeds, the integrated M8e writer stores all 16 INT32 result words at the supplied result base address. `compute_done` pulses only after all write responses are received; the host can then read back the result words through client 0. DMA and compute commands are independent interfaces and must not be used in ways that overwrite operands during an active computation.
 
 ## Compute architecture notes
 
@@ -88,7 +88,7 @@ The current verification baseline is Verilator lint plus Cocotb simulation. The 
 
 ## Next engineering steps
 
-- Integrate the M8e result-writeback engine into M8d and verify end-to-end host readback.
+- Add software-visible command/status registers and robust command sequencing.
 - Add a software-visible command/status register interface and robust command sequencing.
 - Expand matrix dimensions and K beyond the current 4×4, K≤4 integrated path.
 - Strengthen floating-point verification, including exponent boundaries and special-value behavior.
