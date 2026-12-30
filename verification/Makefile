@@ -7,8 +7,8 @@ VERILOG_SOURCES := $(abspath ../rtl/compute/atlas_pe.sv)
 export PYTHONPATH := $(abspath .):$(PYTHONPATH)
 COMPILE_ARGS += --timing -Wall -Wno-fatal
 
-.PHONY: test test_pe test_m1 test_m2 test_m3 test_m4 test_m5 test_m6 test_m6_subsystem test_m7a test_m7b test_m8a test_m8b test_m8c test_m8d
-test: test_pe test_m1 test_m2 test_m3 test_m4 test_m5 test_m6 test_m6_subsystem test_m7a test_m7b test_m8a test_m8b test_m8c test_m8d
+.PHONY: test test_pe test_m1 test_m2 test_m3 test_m4 test_m5 test_m6 test_m6_subsystem test_m7a test_m7b test_m8a test_m8b test_m8c test_m8d test_m8e
+test: test_pe test_m1 test_m2 test_m3 test_m4 test_m5 test_m6 test_m6_subsystem test_m7a test_m7b test_m8a test_m8b test_m8c test_m8d test_m8e
 
 test_pe:
 	$(MAKE) sim TOPLEVEL=atlas_pe MODULE=test_atlas_pe VERILOG_SOURCES=$(abspath ../rtl/compute/atlas_pe.sv)
@@ -53,3 +53,6 @@ test_m8c:
 
 test_m8d:
 	$(MAKE) sim TOPLEVEL=atlas_m8d_matmul_subsystem MODULE=test_atlas_m8d_matmul_subsystem VERILOG_SOURCES="$(abspath ../rtl/memory/atlas_m8c_scratchpad3.sv) $(abspath ../rtl/memory/atlas_m6_dma_copy.sv) $(abspath ../rtl/compute/atlas_m4_systolic4x4.sv) $(abspath ../rtl/compute/atlas_m8b_matmul4x4.sv) $(abspath ../rtl/compute/atlas_m8d_matmul_subsystem.sv)"
+
+test_m8e:
+	$(MAKE) sim TOPLEVEL=atlas_m8e_result_writeback MODULE=test_atlas_m8e_result_writeback VERILOG_SOURCES=$(abspath ../rtl/memory/atlas_m8e_result_writeback.sv)
