@@ -7,7 +7,7 @@ VERILOG_SOURCES := $(abspath ../rtl/compute/atlas_pe.sv)
 export PYTHONPATH := $(abspath .):$(PYTHONPATH)
 COMPILE_ARGS += --timing -Wall -Wno-fatal
 
-.PHONY: test test_pe test_m1 test_m2 test_m3 test_m4 test_m5 test_m6 test_m6_subsystem test_m7a
+.PHONY: test test_pe test_m1 test_m2 test_m3 test_m4 test_m5 test_m6 test_m6_subsystem test_m7a test_m7b
 test: test_pe test_m1 test_m2 test_m3 test_m4 test_m5 test_m6 test_m6_subsystem test_m7a
 
 test_pe:
@@ -39,3 +39,6 @@ test_m6_subsystem:
 
 test_m7a:
 	$(MAKE) sim TOPLEVEL=atlas_m7a_bf16_mac MODULE=test_atlas_m7a_bf16_mac VERILOG_SOURCES=$(abspath ../rtl/compute/atlas_m7a_bf16_mac.sv)
+
+test_m7b:
+	$(MAKE) sim TOPLEVEL=atlas_m7b_fp16_mac MODULE=test_atlas_m7b_fp16_mac VERILOG_SOURCES=$(abspath ../rtl/compute/atlas_m7b_fp16_mac.sv)
