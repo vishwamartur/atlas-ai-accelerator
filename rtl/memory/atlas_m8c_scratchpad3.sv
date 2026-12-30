@@ -1,4 +1,4 @@
-default_nettype none
+`default_nettype none
 module atlas_m8c_scratchpad3 #(parameter integer ADDR_WIDTH=8, parameter integer DEPTH=(1 << ADDR_WIDTH)) (
  input logic clk, rst_n,
  input logic client0_req, client0_write, input logic [ADDR_WIDTH-1:0] client0_addr,
@@ -62,8 +62,8 @@ module atlas_m8c_scratchpad3 #(parameter integer ADDR_WIDTH=8, parameter integer
    end
   end
  end
-\`ifndef SYNTHESIS
+`ifndef SYNTHESIS
  initial if(DEPTH != (1 << ADDR_WIDTH)) $error("DEPTH must equal 2**ADDR_WIDTH");
-\`endif
+`endif
 endmodule
-default_nettype wire
+`default_nettype wire
