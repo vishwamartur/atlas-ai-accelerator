@@ -1,4 +1,4 @@
-\`default_nettype none
+`default_nettype none
 module atlas_m8d_matmul_subsystem #(
  parameter integer ADDR_WIDTH=8,
  parameter integer DEPTH=(1 << ADDR_WIDTH)
@@ -113,4 +113,4 @@ module atlas_m8d_matmul_subsystem #(
   end
  end
 endmodule
-\`default_nettype wire
+`default_nettype wire
