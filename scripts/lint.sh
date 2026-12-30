@@ -13,3 +13,4 @@ verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m6_dma_copy r
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m6_dma_subsystem rtl/memory/atlas_m5_scratchpad.sv rtl/memory/atlas_m6_dma_copy.sv rtl/memory/atlas_m6_dma_subsystem.sv
 
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m7a_bf16_mac rtl/compute/atlas_m7a_bf16_mac.sv
+verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m7b_fp16_mac rtl/compute/atlas_m7b_fp16_mac.sv
