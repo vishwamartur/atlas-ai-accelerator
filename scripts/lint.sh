@@ -14,3 +14,5 @@ verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m8_execution_
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m8b_matmul4x4 rtl/compute/atlas_m4_systolic4x4.sv rtl/compute/atlas_m8b_matmul4x4.sv
 
 verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m8c_scratchpad3 rtl/memory/atlas_m8c_scratchpad3.sv
+
+verilator --lint-only --timing -Wall -Wno-fatal --top-module atlas_m8d_matmul_subsystem rtl/memory/atlas_m8c_scratchpad3.sv rtl/memory/atlas_m6_dma_copy.sv rtl/compute/atlas_m4_systolic4x4.sv rtl/compute/atlas_m8b_matmul4x4.sv rtl/compute/atlas_m8d_matmul_subsystem.sv
