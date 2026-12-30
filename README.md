@@ -2,7 +2,7 @@
 
 ATLAS (Advanced Training Logic and Accelerator System) is an experimental, training-first AI accelerator architecture. The project starts with a small, verifiable integer MAC processing element and grows toward tiled matrix compute, mixed-precision arithmetic, FPGA prototyping, and eventual ASIC exploration.
 
-> Status: M0–M6 DMA RTL, scratchpad integration, and Cocotb regressions are implemented. M6 standalone DMA and integrated scratchpad subsystem are CI-verified. M7a BF16 MAC RTL and regression are added; CI pending. No FPGA hardware measurements or performance claims are established.
+> Status: M0–M6 DMA RTL, scratchpad integration, and Cocotb regressions are implemented. M6 standalone DMA and integrated scratchpad subsystem are CI-verified. M7a BF16 MAC RTL and regression are CI-verified. No FPGA hardware measurements or performance claims are established.
 
 ## Quick start
 
@@ -34,7 +34,7 @@ The Cocotb tests check directed corner cases and deterministic randomized vector
 - M5: dual-client 32-bit scratchpad with byte writes, registered responses and round-robin arbitration; CI-verified.
 - M6: single-channel scratchpad block-copy DMA plus integrated M5 scratchpad subsystem (host client + DMA client); standalone DMA CI-verified, integration regression added and pending CI.
 - M7a: BF16 × BF16 multiply with FP32 accumulation; finite-normal/signed-zero subset, round-to-nearest-even; CI pending. FP16 and full IEEE-754 edge-case support remain future work.
-- M7b: FP16 × FP16 multiply with FP32 accumulation.
+- M7b: FP16 × FP16 multiply with FP32 accumulation; implementation and regression added, CI pending.
 - M8: Intel FPGA synthesis and resource analysis.
 - M9: training-oriented software kernels and multi-tile scaling.
 - M10: ASIC flow exploration.
