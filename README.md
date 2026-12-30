@@ -2,7 +2,7 @@
 
 ATLAS (Advanced Training Logic and Accelerator System) is an experimental, training-first AI accelerator architecture. The project starts with a small, verifiable integer MAC processing element and grows toward tiled matrix compute, mixed-precision arithmetic, FPGA prototyping, and eventual ASIC exploration.
 
-> Status: M0–M6 DMA RTL and scratchpad integration are implemented and CI-verified. M7a BF16 MAC is CI-verified. M7b FP16 MAC has been implemented; CI validation is in progress. No FPGA hardware measurements or performance claims are established.
+> Status: M0–M6 DMA RTL and scratchpad integration are implemented and CI-verified. M7a BF16 and M7b FP16 MAC regressions are CI-verified. M8a execution-controller RTL and tests have been added; CI validation is pending. No FPGA hardware measurements or performance claims are established.
 
 ## Quick start
 
@@ -19,6 +19,8 @@ The Cocotb tests check directed corner cases and deterministic randomized vector
 ## Project layout
 
 - rtl/compute/: synthesizable compute RTL
+- rtl/memory/: scratchpad and DMA RTL
+- rtl/control/: execution control RTL
 - verification/: Cocotb tests and Python reference
 - docs/: architecture and interface specifications
 - scripts/: lint and test entry points
@@ -33,8 +35,9 @@ The Cocotb tests check directed corner cases and deterministic randomized vector
 - M4: runtime-K 4×4 systolic core; CI-verified.
 - M5: dual-client 32-bit scratchpad with byte writes, registered responses and round-robin arbitration; CI-verified.
 - M6: single-channel scratchpad block-copy DMA plus integrated M5 scratchpad subsystem (host client + DMA client); CI-verified.
-- M7a: BF16 × BF16 multiply with FP32 accumulation; constrained finite-normal/signed-zero subset, round-to-nearest-even; CI-verified.
-- M7b: FP16 × FP16 multiply with FP32 accumulation; constrained finite-input implementation and regression added, CI validation in progress.
+- M7a: BF16 × BF16 multiply with FP32 accumulation; constrained finite-normal/signed-zero subset; CI-verified.
+- M7b: FP16 × FP16 multiply with FP32 accumulation; constrained finite-input implementation; CI-verified.
+- M8a: DMA-to-compute execution controller; sequences one DMA copy then one external compute operation; CI validation pending.
 - M8: Intel FPGA synthesis and resource analysis.
 - M9: training-oriented software kernels and multi-tile scaling.
 - M10: ASIC flow exploration.
@@ -46,7 +49,9 @@ result = acc_in + signed(a) * signed(b)
 
 M1 computes a 4×4 output matrix over four accepted K beats using a parallel outer-product accumulation tile. M2 implements registered eastward A forwarding and southward B forwarding across a 4×4 PE grid. M3 accepts ordinary row-major 4×4 matrices and generates the canonical wavefront schedule. M4 generalizes the systolic stream core to a runtime K length from 1 to 65535; the caller supplies correctly skewed streams and exactly K matching products per PE.
 
-See docs/specifications/atlas-m1.md through atlas-m6.md and atlas-m6-subsystem.md for detailed contracts and limitations.
+M8a is a control-plane sequencer, not yet a complete matrix execution datapath. It starts an M6-compatible DMA endpoint, waits for completion, then pulses the M4-compatible compute start interface. Operand fetching, wavefront skew generation, result collection, and software command registers remain future work.
+
+See docs/specifications/atlas-m1.md through atlas-m6.md, atlas-m6-subsystem.md, and atlas-m8a.md for detailed contracts and limitations.
 
 ## Validation boundaries
 
